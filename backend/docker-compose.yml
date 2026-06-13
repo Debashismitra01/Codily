@@ -1,0 +1,86 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: codily
+      POSTGRES_PASSWORD: codily
+      POSTGRES_DB: codily
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U codily -d codily"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+    ports:
+      - "55221:55221"
+    environment:
+      API_PORT: "55221"
+      DATABASE_URL: postgres://codily:codily@postgres:5432/codily?sslmode=disable
+      REDIS_ADDR: redis:6379
+      REDIS_PASSWORD: ""
+      MAX_RETRIES: "3"
+      QUEUE_NAME: codily:jobs
+      DELAYED_QUEUE_NAME: codily:delayed
+      DEAD_LETTER_QUEUE: codily:dead
+      LOG_LEVEL: info
+      WORKER_CONCURRENCY: "5"
+      POLL_TIMEOUT_SEC: "5"
+      RETRY_BASE_DELAY_SEC: "2"
+      RETRY_MAX_DELAY_SEC: "60"
+      SHUTDOWN_TIMEOUT_SEC: "30"
+      MIGRATIONS_PATH: /app/migrations
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: on-failure
+
+  worker:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.worker
+    environment:
+      DATABASE_URL: postgres://codily:codily@postgres:5432/codily?sslmode=disable
+      REDIS_ADDR: redis:6379
+      REDIS_PASSWORD: ""
+      WORKER_CONCURRENCY: "5"
+      MAX_RETRIES: "3"
+      QUEUE_NAME: codily:jobs
+      DELAYED_QUEUE_NAME: codily:delayed
+      DEAD_LETTER_QUEUE: codily:dead
+      LOG_LEVEL: info
+      POLL_TIMEOUT_SEC: "5"
+      RETRY_BASE_DELAY_SEC: "2"
+      RETRY_MAX_DELAY_SEC: "60"
+      SHUTDOWN_TIMEOUT_SEC: "30"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: on-failure
+    # Scale workers: docker compose up --scale worker=3
+    deploy:
+      replicas: 1
+
+volumes:
+  pgdata:

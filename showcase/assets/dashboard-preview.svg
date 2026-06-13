@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title desc">
+  <title id="title">Codily Dashboard Preview</title>
+  <desc id="desc">A polished product dashboard mock showing multitenant health tiles, job stats, and recent activity.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#04101f"/>
+      <stop offset="55%" stop-color="#071122"/>
+      <stop offset="100%" stop-color="#050c18"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.08)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0.03)"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f6c344"/>
+      <stop offset="100%" stop-color="#ffe08a"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="24" stdDeviation="24" flood-color="#000" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  <rect width="1440" height="900" fill="url(#bg)"/>
+  <circle cx="280" cy="120" r="180" fill="rgba(246,195,68,0.12)"/>
+  <circle cx="1220" cy="140" r="220" fill="rgba(255,224,138,0.08)"/>
+  <rect x="50" y="40" width="1340" height="72" rx="20" fill="rgba(4,12,24,0.82)" stroke="rgba(255,255,255,0.06)"/>
+  <text x="88" y="84" fill="#fff6d8" font-family="Space Grotesk, Arial" font-size="28" font-weight="700">Codily</text>
+  <text x="88" y="106" fill="#94a5ba" font-family="Raleway, Arial" font-size="12" letter-spacing="3">OPERATIONS COMMAND CENTER</text>
+  <rect x="1020" y="58" width="126" height="36" rx="18" fill="rgba(246,195,68,0.16)"/>
+  <text x="1043" y="81" fill="#dff8ff" font-family="Raleway, Arial" font-size="13">Tenant: acme</text>
+  <rect x="1160" y="58" width="142" height="36" rx="18" fill="rgba(255,224,138,0.16)"/>
+  <text x="1182" y="81" fill="#e6fff6" font-family="Raleway, Arial" font-size="13">Role: operator</text>
+
+  <rect x="50" y="138" width="560" height="190" rx="24" fill="url(#panel)" stroke="rgba(255,255,255,0.08)" filter="url(#shadow)"/>
+  <text x="82" y="184" fill="#9fe8ff" font-family="Raleway, Arial" font-size="12" letter-spacing="4">COMMAND CENTER</text>
+  <text x="82" y="228" fill="#f7fcff" font-family="Space Grotesk, Arial" font-size="34" font-weight="700">Jobs, health, and throughput</text>
+  <text x="82" y="264" fill="#bfd0e4" font-family="Raleway, Arial" font-size="18">Centralized queue visibility for multiple tenants with Postgres-backed job truth.</text>
+  <rect x="82" y="286" width="170" height="16" rx="8" fill="rgba(246,195,68,0.2)"/>
+  <rect x="260" y="286" width="128" height="16" rx="8" fill="rgba(255,224,138,0.2)"/>
+
+  <rect x="640" y="138" width="750" height="190" rx="24" fill="url(#panel)" stroke="rgba(255,255,255,0.08)" filter="url(#shadow)"/>
+  <rect x="672" y="170" width="160" height="118" rx="20" fill="rgba(255,255,255,0.04)"/>
+  <rect x="850" y="170" width="160" height="118" rx="20" fill="rgba(255,255,255,0.04)"/>
+  <rect x="1028" y="170" width="160" height="118" rx="20" fill="rgba(255,255,255,0.04)"/>
+  <rect x="1206" y="170" width="160" height="118" rx="20" fill="rgba(255,255,255,0.04)"/>
+  <text x="704" y="205" fill="#94a5ba" font-family="Raleway, Arial" font-size="12" letter-spacing="3">QUEUED</text>
+  <text x="704" y="247" fill="#f7fcff" font-family="Space Grotesk, Arial" font-size="34" font-weight="700">42</text>
+  <text x="884" y="205" fill="#94a5ba" font-family="Raleway, Arial" font-size="12" letter-spacing="3">RUNNING</text>
+  <text x="884" y="247" fill="#f7fcff" font-family="Space Grotesk, Arial" font-size="34" font-weight="700">7</text>
+  <text x="1060" y="205" fill="#94a5ba" font-family="Raleway, Arial" font-size="12" letter-spacing="3">SUCCEEDED</text>
+  <text x="1060" y="247" fill="#f7fcff" font-family="Space Grotesk, Arial" font-size="34" font-weight="700">128</text>
+  <text x="1238" y="205" fill="#94a5ba" font-family="Raleway, Arial" font-size="12" letter-spacing="3">NEEDS ATTENTION</text>
+  <text x="1238" y="247" fill="#f7fcff" font-family="Space Grotesk, Arial" font-size="34" font-weight="700">3</text>
+
+  <rect x="50" y="360" width="890" height="470" rx="28" fill="url(#panel)" stroke="rgba(255,255,255,0.08)" filter="url(#shadow)"/>
+  <text x="82" y="404" fill="#9fe8ff" font-family="Raleway, Arial" font-size="12" letter-spacing="4">RECENT ACTIVITY</text>
+  <text x="82" y="442" fill="#f7fcff" font-family="Space Grotesk, Arial" font-size="26" font-weight="700">Live queue timeline</text>
+  <rect x="82" y="474" width="820" height="74" rx="18" fill="rgba(255,255,255,0.04)"/>
+  <rect x="82" y="560" width="820" height="74" rx="18" fill="rgba(255,255,255,0.04)"/>
+  <rect x="82" y="646" width="820" height="74" rx="18" fill="rgba(255,255,255,0.04)"/>
+  <rect x="82" y="732" width="820" height="74" rx="18" fill="rgba(255,255,255,0.04)"/>
+  <circle cx="118" cy="511" r="18" fill="url(#accent)"/>
+  <circle cx="118" cy="597" r="18" fill="rgba(255,193,7,0.9)"/>
+  <circle cx="118" cy="683" r="18" fill="rgba(239,68,68,0.9)"/>
+  <circle cx="118" cy="769" r="18" fill="rgba(79,201,244,0.9)"/>
+  <text x="156" y="506" fill="#f7fcff" font-family="Raleway, Arial" font-size="18" font-weight="700">acme / email:welcome</text>
+  <text x="156" y="532" fill="#bfd0e4" font-family="Raleway, Arial" font-size="15">email · success · tenant scoped</text>
+  <text x="156" y="592" fill="#f7fcff" font-family="Raleway, Arial" font-size="18" font-weight="700">northstar / image_resize:hero</text>
+  <text x="156" y="618" fill="#bfd0e4" font-family="Raleway, Arial" font-size="15">image_resize · running · queued through Redis</text>
+  <text x="156" y="678" fill="#f7fcff" font-family="Raleway, Arial" font-size="18" font-weight="700">demo / data_transform:normalize</text>
+  <text x="156" y="704" fill="#bfd0e4" font-family="Raleway, Arial" font-size="15">dead_lettered · retry exhausted</text>
+  <text x="156" y="764" fill="#f7fcff" font-family="Raleway, Arial" font-size="18" font-weight="700">ops / email:flaky</text>
+  <text x="156" y="790" fill="#bfd0e4" font-family="Raleway, Arial" font-size="15">pending · requeue action available</text>
+
+  <rect x="970" y="360" width="420" height="470" rx="28" fill="url(#panel)" stroke="rgba(255,255,255,0.08)" filter="url(#shadow)"/>
+  <text x="1002" y="404" fill="#ffd95d" font-family="Raleway, Arial" font-size="12" letter-spacing="4">HEALTH</text>
+  <text x="1002" y="442" fill="#f7fcff" font-family="Space Grotesk, Arial" font-size="26" font-weight="700">System status</text>
+  <rect x="1002" y="480" width="356" height="56" rx="16" fill="rgba(34,197,94,0.12)"/>
+  <rect x="1002" y="548" width="356" height="56" rx="16" fill="rgba(59,130,246,0.12)"/>
+  <rect x="1002" y="616" width="356" height="56" rx="16" fill="rgba(255,193,7,0.12)"/>
+  <rect x="1002" y="684" width="356" height="56" rx="16" fill="rgba(34,197,94,0.12)"/>
+  <text x="1028" y="515" fill="#f7fcff" font-family="Raleway, Arial" font-size="18" font-weight="700">API</text>
+  <text x="1124" y="515" fill="#bfd0e4" font-family="Raleway, Arial" font-size="16">Healthy</text>
+  <text x="1028" y="583" fill="#f7fcff" font-family="Raleway, Arial" font-size="18" font-weight="700">Workers</text>
+  <text x="1124" y="583" fill="#bfd0e4" font-family="Raleway, Arial" font-size="16">7 online</text>
+  <text x="1028" y="651" fill="#f7fcff" font-family="Raleway, Arial" font-size="18" font-weight="700">Queue</text>
+  <text x="1124" y="651" fill="#bfd0e4" font-family="Raleway, Arial" font-size="16">12 pending</text>
+  <text x="1028" y="719" fill="#f7fcff" font-family="Raleway, Arial" font-size="18" font-weight="700">Database</text>
+  <text x="1124" y="719" fill="#bfd0e4" font-family="Raleway, Arial" font-size="16">Connected</text>
+</svg>

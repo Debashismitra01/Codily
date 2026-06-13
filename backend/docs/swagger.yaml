@@ -1,0 +1,1115 @@
+openapi: "3.0.3"
+info:
+  title: Codily API
+  description: |
+    Codily is a high-performance, multitenant asynchronous job relay and operations dashboard.
+    It provides a REST API for submitting jobs, managing queues, monitoring metrics, and
+    administering organizations and projects.
+
+    ## Authentication
+
+    Codily supports two authentication modes:
+
+    **OAuth Mode** (`AUTH_ENABLED=true`):  
+    Authenticate via GitHub or Google OAuth. A signed HMAC session cookie (`codily_session`) is
+    issued on successful login and must accompany all subsequent requests.
+
+    **Development Mode** (`AUTH_ENABLED=false`):  
+    Pass `X-Tenant-ID` and `X-Tenant-Role` headers directly. Tenant ID defaults to `demo` if omitted.
+
+    ## Multitenancy
+
+    All job data is scoped to a `tenant_id`. In OAuth mode, the session carries the active tenant.
+    In dev mode, set the `X-Tenant-ID` header.
+
+    ## RBAC Roles
+
+    | Role | Read | Write |
+    |------|------|-------|
+    | `viewer` | ✅ | ❌ |
+    | `operator` | ✅ | ✅ |
+    | `admin` | ✅ | ✅ |
+    | `owner` | ✅ | ✅ |
+  version: "1.0.0"
+  contact:
+    name: Codily Support
+    url: https://github.com/your-org/codily
+  license:
+    name: MIT
+
+servers:
+  - url: http://localhost:55221
+    description: Local development server
+
+tags:
+  - name: Health
+    description: Service liveness and readiness probes
+  - name: Jobs
+    description: Submit and manage async jobs
+  - name: Metrics
+    description: Aggregated job and queue counters
+  - name: Auth
+    description: OAuth login, session management, and user info
+  - name: Organizations
+    description: Organization and project administration
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: codily_session
+      description: HMAC-signed session cookie issued after OAuth login
+    tenantHeader:
+      type: apiKey
+      in: header
+      name: X-Tenant-ID
+      description: Tenant identifier (development mode only when AUTH_ENABLED=false)
+
+  parameters:
+    JobID:
+      name: id
+      in: path
+      required: true
+      description: Job UUID
+      schema:
+        type: string
+        format: uuid
+        example: "3f7a1b2c-4d5e-6f7a-8b9c-0d1e2f3a4b5c"
+    OrgID:
+      name: orgId
+      in: path
+      required: true
+      description: Organization UUID
+      schema:
+        type: string
+        format: uuid
+    StatusFilter:
+      name: status
+      in: query
+      required: false
+      description: Filter jobs by status
+      schema:
+        $ref: "#/components/schemas/JobStatus"
+    TypeFilter:
+      name: type
+      in: query
+      required: false
+      description: Filter jobs by type
+      schema:
+        type: string
+        example: email
+    TenantFilter:
+      name: tenant
+      in: query
+      required: false
+      description: Filter by tenant ID (owner/admin only)
+      schema:
+        type: string
+        example: acme-inc-production
+    LimitParam:
+      name: limit
+      in: query
+      required: false
+      description: Maximum number of results to return (1–200, default 50)
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+
+  schemas:
+    JobStatus:
+      type: string
+      enum:
+        - pending
+        - running
+        - success
+        - failed
+        - dead_lettered
+        - cancelling
+        - cancelled
+      example: pending
+
+    JobPriority:
+      type: string
+      enum:
+        - high
+        - medium
+        - low
+      default: medium
+      example: high
+
+    Job:
+      type: object
+      description: Full job record including payload and result
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique job identifier
+        tenant_id:
+          type: string
+          description: Tenant that owns this job
+          example: acme-inc-production
+        type:
+          type: string
+          description: Registered job handler type
+          enum: [email, image_resize, data_transform]
+          example: email
+        status:
+          $ref: "#/components/schemas/JobStatus"
+        priority:
+          $ref: "#/components/schemas/JobPriority"
+        payload:
+          type: object
+          description: Original job arguments (type-specific)
+          example: { "to": "user@example.com", "subject": "Hello", "body": "Welcome" }
+        result:
+          type: object
+          nullable: true
+          description: Processor output on success
+          example: { "status": "ok" }
+        error:
+          type: string
+          nullable: true
+          description: Error message if status is failed or dead_lettered
+        retry_count:
+          type: integer
+          description: Current retry attempt index
+          example: 1
+        max_retries:
+          type: integer
+          description: Maximum allowed retries
+          example: 3
+        total_attempts:
+          type: integer
+          description: Lifetime execution count (not reset on requeue)
+          example: 2
+        idempotency_key:
+          type: string
+          nullable: true
+          description: Deduplication key provided on submit
+        scheduled_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: One-off scheduled execution time
+        cron_expression:
+          type: string
+          nullable: true
+          description: Cron expression for recurring jobs
+          example: "*/5 * * * *"
+        webhook_url:
+          type: string
+          format: uri
+          nullable: true
+          description: URL to POST to on terminal state changes
+        dependency_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          nullable: true
+          description: Job IDs that must succeed before this job runs
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    JobSummary:
+      type: object
+      description: Lightweight job record used in list responses (omits payload and result)
+      properties:
+        id:
+          type: string
+          format: uuid
+        tenant_id:
+          type: string
+        type:
+          type: string
+        status:
+          $ref: "#/components/schemas/JobStatus"
+        priority:
+          $ref: "#/components/schemas/JobPriority"
+        error:
+          type: string
+          nullable: true
+        retry_count:
+          type: integer
+        max_retries:
+          type: integer
+        total_attempts:
+          type: integer
+        scheduled_at:
+          type: string
+          format: date-time
+          nullable: true
+        cron_expression:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    SubmitRequest:
+      type: object
+      required:
+        - type
+        - payload
+      properties:
+        type:
+          type: string
+          enum: [email, image_resize, data_transform]
+          description: The registered job processor to invoke
+        payload:
+          type: object
+          description: Job-specific arguments. See job type payloads below.
+        max_retries:
+          type: integer
+          minimum: 0
+          maximum: 10
+          description: Override the default retry cap (default 3)
+          example: 5
+        priority:
+          $ref: "#/components/schemas/JobPriority"
+        scheduled_at:
+          type: string
+          format: date-time
+          description: Delay execution until this time (one-off)
+        cron_expression:
+          type: string
+          description: Cron expression for recurring jobs (e.g. "*/5 * * * *")
+        webhook_url:
+          type: string
+          format: uri
+          description: POST to this URL on terminal state changes
+        dependencies:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Job IDs that must succeed before this job runs
+      example:
+        type: email
+        payload:
+          to: "user@example.com"
+          subject: "Hello from Codily"
+          body: "Your async job is running."
+        max_retries: 3
+        priority: high
+        webhook_url: "https://example.com/webhooks/jobs"
+
+    SubmitResponse:
+      type: object
+      properties:
+        job_id:
+          type: string
+          format: uuid
+        tenant_id:
+          type: string
+        status:
+          $ref: "#/components/schemas/JobStatus"
+        created_at:
+          type: string
+          format: date-time
+
+    JobListResponse:
+      type: object
+      properties:
+        jobs:
+          type: array
+          items:
+            $ref: "#/components/schemas/JobSummary"
+        count:
+          type: integer
+
+    MetricsResponse:
+      type: object
+      properties:
+        jobs_submitted_total:
+          type: integer
+          description: Total jobs submitted by tenant
+        jobs_processed_total:
+          type: integer
+          description: Total jobs successfully processed
+        jobs_failed_total:
+          type: integer
+          description: Total jobs that failed permanently
+        jobs_retried_total:
+          type: integer
+          description: Total retry attempts
+        queue_depth:
+          type: integer
+          description: Current pending jobs in the priority queues
+        avg_processing_duration_ms:
+          type: number
+          format: double
+          description: Average job processing time in milliseconds
+      example:
+        jobs_submitted_total: 145
+        jobs_processed_total: 138
+        jobs_failed_total: 4
+        jobs_retried_total: 12
+        queue_depth: 3
+        avg_processing_duration_ms: 124.5
+
+    Organization:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    Project:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        organization_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        tenant_id:
+          type: string
+          description: Maps to jobs.tenant_id — use this for X-Tenant-ID
+        created_at:
+          type: string
+          format: date-time
+
+    ProjectAccess:
+      type: object
+      properties:
+        organization_id:
+          type: string
+          format: uuid
+        organization:
+          type: string
+          description: Organization display name
+        project_id:
+          type: string
+          format: uuid
+        project:
+          type: string
+          description: Project display name
+        tenant_id:
+          type: string
+        role:
+          type: string
+          enum: [owner, admin, operator, viewer]
+
+    Invite:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        organization_id:
+          type: string
+          format: uuid
+        project_id:
+          type: string
+          format: uuid
+          nullable: true
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [admin, operator, viewer]
+        status:
+          type: string
+          enum: [pending, accepted]
+        invited_by:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        accepted_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Human-readable error message
+      example:
+        error: "job not found"
+
+paths:
+  # ─── Health ──────────────────────────────────────────────────────────────────
+
+  /health:
+    get:
+      tags: [Health]
+      summary: Liveness check
+      description: Returns 200 if the API process is running.
+      operationId: health
+      responses:
+        "200":
+          description: Service is alive
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+
+  /ready:
+    get:
+      tags: [Health]
+      summary: Readiness check
+      description: Returns 200 if the API is ready to serve traffic.
+      operationId: ready
+      responses:
+        "200":
+          description: Service is ready
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ready
+
+  # ─── Auth ────────────────────────────────────────────────────────────────────
+
+  /auth/{provider}/login:
+    get:
+      tags: [Auth]
+      summary: Initiate OAuth login
+      description: Redirects the browser to the OAuth provider's authorization page. Supported providers are `github` and `google`.
+      operationId: oauthLogin
+      parameters:
+        - name: provider
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [github, google]
+      responses:
+        "302":
+          description: Redirect to OAuth provider
+        "400":
+          description: Unknown provider
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Authentication is disabled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/{provider}/callback:
+    get:
+      tags: [Auth]
+      summary: OAuth callback
+      description: |
+        Handles the OAuth redirect. Exchanges the authorization code for a session token,
+        sets the `codily_session` cookie, and redirects to the frontend.
+        Redirects to `/settings` if the user has no project yet, otherwise to `/`.
+      operationId: oauthCallback
+      parameters:
+        - name: provider
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [github, google]
+        - name: code
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: state
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "302":
+          description: Redirect to frontend after successful login
+        "400":
+          description: Invalid state or code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: User not in allowed users list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Log out
+      description: Clears the session cookie.
+      operationId: logout
+      responses:
+        "200":
+          description: Session cleared
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Get current session
+      description: |
+        Returns the authenticated user's profile, active tenant, role, and accessible projects.
+        In dev mode (AUTH_ENABLED=false), returns tenant/role from headers.
+      operationId: me
+      security:
+        - cookieAuth: []
+        - tenantHeader: []
+      responses:
+        "200":
+          description: Current session info
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  provider:
+                    type: string
+                    example: github
+                  email:
+                    type: string
+                    format: email
+                  name:
+                    type: string
+                  avatar_url:
+                    type: string
+                    format: uri
+                  tenant_id:
+                    type: string
+                  role:
+                    type: string
+                    enum: [owner, admin, operator, viewer]
+                  projects:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ProjectAccess"
+                  needs_setup:
+                    type: boolean
+                    description: True if the user has no projects yet
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/session:
+    post:
+      tags: [Auth]
+      summary: Switch active project
+      description: Updates the session to use a different tenant/project. Returns new session cookie.
+      operationId: switchSession
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tenant_id]
+              properties:
+                tenant_id:
+                  type: string
+                  description: The tenant_id of the project to switch to
+                  example: acme-inc-staging
+      responses:
+        "200":
+          description: Session updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tenant_id:
+                    type: string
+                  role:
+                    type: string
+        "400":
+          description: Invalid request or tenant_id not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: User does not have access to this project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ─── Organizations ────────────────────────────────────────────────────────────
+
+  /projects:
+    get:
+      tags: [Organizations]
+      summary: List accessible projects
+      description: Returns all projects the authenticated user has access to, across all organizations.
+      operationId: listProjects
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: List of projects
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  projects:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ProjectAccess"
+                  count:
+                    type: integer
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /organizations:
+    post:
+      tags: [Organizations]
+      summary: Create organization
+      description: |
+        Creates a new organization with a default project. The authenticated user is assigned
+        the `owner` role and the session is updated to the new project's tenant.
+      operationId: createOrganization
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  description: Organization display name
+                  example: Acme Inc
+      responses:
+        "201":
+          description: Organization created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  organization:
+                    $ref: "#/components/schemas/Organization"
+                  project:
+                    $ref: "#/components/schemas/Project"
+                  tenant_id:
+                    type: string
+                  role:
+                    type: string
+                    example: owner
+        "400":
+          description: Invalid name or name already taken
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /organizations/{orgId}/projects:
+    post:
+      tags: [Organizations]
+      summary: Create project
+      description: |
+        Creates a new project within an organization. The authenticated user must be
+        an `owner` or `admin` of the organization.
+      operationId: createProject
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  example: staging
+      responses:
+        "201":
+          description: Project created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  project:
+                    $ref: "#/components/schemas/Project"
+                  tenant_id:
+                    type: string
+                  role:
+                    type: string
+                    example: owner
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Organization not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /organizations/{orgId}/invites:
+    post:
+      tags: [Organizations]
+      summary: Invite user
+      description: |
+        Invites a user to an organization (or specific project). The inviting user must be
+        an `owner` or `admin`. Roles `owner` cannot be assigned via invite.
+      operationId: inviteUser
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, role]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: colleague@example.com
+                role:
+                  type: string
+                  enum: [admin, operator, viewer]
+                  example: operator
+                project_id:
+                  type: string
+                  format: uuid
+                  nullable: true
+                  description: Scope to a specific project. Omit for org-wide access.
+      responses:
+        "201":
+          description: Invite created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invite"
+        "400":
+          description: Invalid request or email
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ─── Jobs ────────────────────────────────────────────────────────────────────
+
+  /jobs:
+    post:
+      tags: [Jobs]
+      summary: Submit a job
+      description: |
+        Enqueues a new async job. Supports idempotency via the `Idempotency-Key` header —
+        a duplicate key returns the original job rather than creating a new one.
+
+        **Requires write permission** (operator, admin, or owner).
+      operationId: submitJob
+      security:
+        - cookieAuth: []
+        - tenantHeader: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          description: Client-generated key for deduplication. Must be unique per logical job submission.
+          schema:
+            type: string
+            example: "order-42-welcome-email"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitRequest"
+      responses:
+        "201":
+          description: Job accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubmitResponse"
+        "400":
+          description: Invalid request body or payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Viewer role cannot submit jobs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    get:
+      tags: [Jobs]
+      summary: List jobs
+      description: |
+        Returns a paginated list of `JobSummary` objects for the active tenant.
+        Supports filtering by status, type, and (for admins) tenant.
+      operationId: listJobs
+      security:
+        - cookieAuth: []
+        - tenantHeader: []
+      parameters:
+        - $ref: "#/components/parameters/StatusFilter"
+        - $ref: "#/components/parameters/TypeFilter"
+        - $ref: "#/components/parameters/TenantFilter"
+        - $ref: "#/components/parameters/LimitParam"
+      responses:
+        "200":
+          description: Job list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobListResponse"
+        "400":
+          description: Invalid status value
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /jobs/dead:
+    get:
+      tags: [Jobs]
+      summary: List dead-lettered jobs
+      description: Returns jobs that have exhausted all retries and are in the `dead_lettered` state.
+      operationId: listDeadLettered
+      security:
+        - cookieAuth: []
+        - tenantHeader: []
+      parameters:
+        - $ref: "#/components/parameters/LimitParam"
+      responses:
+        "200":
+          description: Dead-lettered jobs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobListResponse"
+
+  /jobs/{id}:
+    get:
+      tags: [Jobs]
+      summary: Get job details
+      description: Returns the full job record including `payload` and `result`.
+      operationId: getJob
+      security:
+        - cookieAuth: []
+        - tenantHeader: []
+      parameters:
+        - $ref: "#/components/parameters/JobID"
+      responses:
+        "200":
+          description: Job details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+        "404":
+          description: Job not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /jobs/{id}/cancel:
+    post:
+      tags: [Jobs]
+      summary: Cancel a job
+      description: |
+        Cancels a job based on its current state:
+        - **pending**: Removed from the Redis queue and marked `cancelled`.
+        - **running**: Marked `cancelling` — the worker will exit cleanly on its next check.
+
+        **Requires write permission** (operator, admin, or owner).
+      operationId: cancelJob
+      security:
+        - cookieAuth: []
+        - tenantHeader: []
+      parameters:
+        - $ref: "#/components/parameters/JobID"
+      responses:
+        "200":
+          description: Updated job record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+        "403":
+          description: Viewer role cannot cancel jobs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Job not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Job is already in a terminal state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /jobs/{id}/requeue:
+    post:
+      tags: [Jobs]
+      summary: Requeue a job
+      description: |
+        Re-enqueues a `failed` or `dead_lettered` job. Resets retry count to 0 and sets
+        status back to `pending`. `total_attempts` is preserved.
+
+        **Requires write permission** (operator, admin, or owner).
+      operationId: requeueJob
+      security:
+        - cookieAuth: []
+        - tenantHeader: []
+      parameters:
+        - $ref: "#/components/parameters/JobID"
+      responses:
+        "200":
+          description: Updated job record reset to pending
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+        "403":
+          description: Viewer role cannot requeue jobs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Job not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Job is not in a requeuable state (must be failed or dead_lettered)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ─── Metrics ─────────────────────────────────────────────────────────────────
+
+  /metrics:
+    get:
+      tags: [Metrics]
+      summary: Get job metrics
+      description: |
+        Returns aggregated counters and performance stats scoped to the active tenant.
+        Counters are stored in Redis and reset on service restart.
+      operationId: getMetrics
+      security:
+        - cookieAuth: []
+        - tenantHeader: []
+      responses:
+        "200":
+          description: Aggregated metrics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MetricsResponse"

@@ -1,0 +1,21 @@
+# Frontend-specific overrides (root .gitignore handles the rest)
+
+# Next.js build output
+.next/
+out/
+
+# Dependencies
+node_modules/
+
+# Debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Vercel
+.vercel
+
+# TypeScript incremental build cache
+*.tsbuildinfo
+next-env.d.ts

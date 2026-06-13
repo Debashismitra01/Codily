@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title desc">
+  <title id="title">Codily Dashboard Tour</title>
+  <desc id="desc">A motion-friendly storyboard asset for the product showcase with animated tenant switching and queue motion.</desc>
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#04101f"/>
+      <stop offset="100%" stop-color="#050c18"/>
+    </linearGradient>
+    <linearGradient id="pulse" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f6c344"/>
+      <stop offset="100%" stop-color="#ffe08a"/>
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="20" stdDeviation="22" flood-color="#000" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <rect width="1440" height="900" fill="url(#bg2)"/>
+  <circle cx="300" cy="130" r="180" fill="rgba(246,195,68,0.12)">
+    <animate attributeName="cy" values="130;160;130" dur="5s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="1160" cy="110" r="220" fill="rgba(255,224,138,0.09)">
+    <animate attributeName="cx" values="1160;1180;1160" dur="6s" repeatCount="indefinite"/>
+  </circle>
+
+  <rect x="60" y="48" width="1320" height="70" rx="18" fill="rgba(4,12,24,0.82)" stroke="rgba(255,255,255,0.06)" filter="url(#softShadow)"/>
+  <text x="92" y="92" fill="#fff6d8" font-family="Space Grotesk, Arial" font-size="28" font-weight="700">Codily</text>
+  <text x="92" y="112" fill="#94a5ba" font-family="Raleway, Arial" font-size="12" letter-spacing="3">TENANT SWITCHER STORYBOARD</text>
+
+  <rect x="980" y="60" width="130" height="34" rx="17" fill="rgba(246,195,68,0.16)"/>
+  <text x="1003" y="82" fill="#dff8ff" font-family="Raleway, Arial" font-size="13">tenant: demo</text>
+  <rect x="1120" y="60" width="150" height="34" rx="17" fill="rgba(255,224,138,0.16)"/>
+  <text x="1144" y="82" fill="#e6fff6" font-family="Raleway, Arial" font-size="13">role: owner</text>
+
+  <g filter="url(#softShadow)">
+    <rect x="80" y="160" width="1280" height="170" rx="26" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)"/>
+    <text x="116" y="208" fill="#ffd95d" font-family="Raleway, Arial" font-size="12" letter-spacing="4">STEP 1</text>
+    <text x="116" y="246" fill="#f7fcff" font-family="Space Grotesk, Arial" font-size="32" font-weight="700">Switch tenant context in the header</text>
+    <text x="116" y="276" fill="#bfd0e4" font-family="Raleway, Arial" font-size="18">The shared host updates the active tenant without changing the underlying deployment.</text>
+    <rect x="940" y="194" width="320" height="92" rx="18" fill="rgba(255,255,255,0.05)"/>
+    <text x="970" y="230" fill="#f7fcff" font-family="Raleway, Arial" font-size="18" font-weight="700">demo → acme → northstar</text>
+    <rect x="970" y="242" width="190" height="12" rx="6" fill="url(#pulse)">
+      <animate attributeName="width" values="190;270;190" dur="2.8s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+
+  <g filter="url(#softShadow)">
+    <rect x="80" y="360" width="610" height="410" rx="26" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)"/>
+    <text x="116" y="408" fill="#ffd95d" font-family="Raleway, Arial" font-size="12" letter-spacing="4">STEP 2</text>
+    <text x="116" y="446" fill="#f7fcff" font-family="Space Grotesk, Arial" font-size="30" font-weight="700">Tenant-scoped activity</text>
+    <rect x="116" y="484" width="530" height="54" rx="16" fill="rgba(255,255,255,0.05)"/>
+    <rect x="116" y="552" width="530" height="54" rx="16" fill="rgba(255,255,255,0.05)"/>
+    <rect x="116" y="620" width="530" height="54" rx="16" fill="rgba(255,255,255,0.05)"/>
+    <circle cx="146" cy="511" r="10" fill="#f6c344"/>
+    <circle cx="146" cy="579" r="10" fill="#ffe08a"/>
+    <circle cx="146" cy="647" r="10" fill="#ff9c9c"/>
+    <text x="170" y="516" fill="#f7fcff" font-family="Raleway, Arial" font-size="16" font-weight="700">acme / email:welcome</text>
+    <text x="170" y="584" fill="#f7fcff" font-family="Raleway, Arial" font-size="16" font-weight="700">acme / image_resize:hero</text>
+    <text x="170" y="652" fill="#f7fcff" font-family="Raleway, Arial" font-size="16" font-weight="700">acme / data_transform:normalize</text>
+  </g>
+
+  <g filter="url(#softShadow)">
+    <rect x="720" y="360" width="640" height="410" rx="26" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)"/>
+    <text x="756" y="408" fill="#ffd95d" font-family="Raleway, Arial" font-size="12" letter-spacing="4">STEP 3</text>
+    <text x="756" y="446" fill="#f7fcff" font-family="Space Grotesk, Arial" font-size="30" font-weight="700">Admin console and controls</text>
+    <text x="756" y="488" fill="#bfd0e4" font-family="Raleway, Arial" font-size="18">A platform operator can inspect tenants, usage, and support state on the same host.</text>
+    <rect x="756" y="528" width="544" height="68" rx="18" fill="rgba(79,201,244,0.12)"/>
+    <rect x="756" y="610" width="544" height="68" rx="18" fill="rgba(116,240,211,0.12)"/>
+    <rect x="756" y="692" width="544" height="52" rx="18" fill="rgba(255,255,255,0.05)"/>
+    <text x="784" y="570" fill="#f7fcff" font-family="Raleway, Arial" font-size="18" font-weight="700">Usage metering, permissions, and health views</text>
+    <text x="784" y="652" fill="#f7fcff" font-family="Raleway, Arial" font-size="18" font-weight="700">Postgres tenant scoping and Redis queue processing</text>
+    <text x="784" y="724" fill="#bfd0e4" font-family="Raleway, Arial" font-size="15">Loop this asset in a product video or convert it into a GIF after capture.</text>
+  </g>
+</svg>

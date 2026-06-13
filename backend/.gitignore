@@ -1,0 +1,22 @@
+# Backend-specific overrides (root .gitignore handles the rest)
+
+# Compiled binaries
+bin/
+*.exe
+*.exe~
+
+# Test & coverage output
+*.test
+coverage.out
+coverage.html
+
+# Profiling
+*.prof
+*.pprof
+
+# Migration tool binary (if installed locally)
+migrate
+
+# Air (live reload)
+tmp/
+.air.toml.local
